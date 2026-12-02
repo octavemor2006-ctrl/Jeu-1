@@ -1,8 +1,10 @@
-# Project place file
-/Jeu 1.rbxlx
+# Fichiers de verrou de Roblox Studio
+*.rbxl.lock
+*.rbxlx.lock
 
-# Roblox Studio lock files
-/*.rbxlx.lock
-/*.rbxl.lock
+# Sauvegardes automatiques de Blender
+*.blend1
+*.blend2
 
+# Ancien outillage Rojo (conservé dans legacy/, plus utilisé)
 sourcemap.json

@@ -1,28 +1,31 @@
-# Monter sur un pingouin
+# Snowball Rush
 
-Jeu Roblox : attraper des œufs de pingouin (façon Steal a Egg), les faire éclore, monter sur son pingouin et glisser le plus loin possible.
+Jeu Roblox : une boule de neige dévale une piste ; le but est d'aller le plus loin possible, d'améliorer son équipement, de débloquer des zones, de collectionner des animaux et de faire grandir sa base.
 
-## Ce que Rojo gère
-Seulement le **code** (dossier `src/`). Les décors (hub, bases, rivière d'œufs, modèles 3D, Remotes, Lighting) restent dans Studio : Rojo ne les touche pas (`$ignoreUnknownInstances`).
+## Où est le jeu ?
 
-| Fichier | Dans Studio |
+**Le jeu vit dans Roblox Studio**, place `73554632709592` (Team Create). C'est la seule source de vérité.
+Pas de Rojo, pas de VS Code : on modifie les scripts et les objets directement dans Studio.
+
+Ce dépôt GitHub sert à :
+- garder la **documentation** (`docs/`) ;
+- garder les **sources des assets** (Blender, textures, icônes) ;
+- garder une **copie lisible des scripts** (`studio-export/`) pour voir les changements sur GitHub ;
+- garder des **instantanés de la place** (`place/`) aux grandes étapes.
+
+## Organisation
+
+| Dossier | Contenu |
 |---|---|
-| `src/ServerScriptService/*.server.luau` | Scripts serveur (PenguinGame, EggService) |
-| `src/ServerStorage/*.luau` | Modules serveur (PlayerData, PenguinBuilder, TrackBuilder, EggSystem) |
-| `src/ReplicatedStorage/*.luau` | Modules partagés (Config, MapConfig, PenguinRarities, WorldStyle, EggAssets) |
-| `src/StarterPlayerScripts/*.client.luau` | Scripts client (PenguinClient, EggClient, WorldFXClient) |
+| `docs/` | [ARCHITECTURE](docs/ARCHITECTURE.md), [MIGRATION](docs/MIGRATION.md), [SOCLE](docs/SOCLE.md) |
+| `studio-export/` | Copie des scripts de la place, générée automatiquement. **Ne jamais la réimporter dans Studio.** |
+| `place/` | Instantanés `.rbxl` de la place (restauration d'urgence) |
+| `assets/blender/` | Fichiers Blender sources (et leurs textures à côté) |
+| `assets/ui/` | Icônes d'interface |
+| `legacy/` | Ancien projet « Monter sur un pingouin » (code Rojo d'origine), conservé pour référence. Non utilisé. Tag Git : `legacy-pingouin`. |
 
-## Travailler avec Rojo
-1. `rojo serve` dans ce dossier.
-2. Studio → extension Rojo → **Connect**.
-3. Modifie les fichiers `.luau` (VS Code, Claude, Codex…) : Rojo les envoie en direct dans Studio.
-4. Ne modifie plus ces scripts directement dans Studio quand Rojo est connecté : ils seraient écrasés.
-5. `git commit` après chaque étape qui marche.
+## Travailler à deux
 
-## Plusieurs agents en même temps
-- Un agent = une zone du jeu = ses propres fichiers (voir l'en-tête de chaque script : « Propriétaire »).
-- Les contrats communs (`PenguinRarities.luau`, `PlayerData.luau`) ne se changent qu'à un seul endroit à la fois.
-- Pour du vrai parallèle : une branche Git (ou un `git worktree`) par agent, puis fusion.
-- Un seul playtest à la fois dans Studio.
-
-Les anciens fichiers du modèle (`src/server`, `src/client`, `src/shared`) ne sont plus utilisés : tu peux les supprimer.
+1. Ouvrir la place dans Studio (Team Create).
+2. Un système = une personne à la fois (voir les services dans `docs/ARCHITECTURE.md`).
+3. Après chaque étape validée : enregistrer la place, régénérer `studio-export/`, mettre la doc à jour, commit + push avec GitHub Desktop.

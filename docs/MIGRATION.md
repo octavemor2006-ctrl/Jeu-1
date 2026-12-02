@@ -1,6 +1,6 @@
 # Snowball Rush — Plan de migration
 
-> Statut : **proposition à valider** (2026-12-02). Rien n'a encore été déplacé, renommé ni supprimé.
+> Statut (2026-12-02) : plan **validé**. Phase 0 ✅ (commit `22bc79e` + tag `legacy-pingouin` poussés ; l'ancienne place Studio n'existe plus → ses objets Studio sont perdus, rien d'indispensable). Phase 1 ✅ (voir §3).
 > Principe : **on ne supprime rien**. On archive d'abord, on réorganise ensuite, on vérifie à chaque étape.
 
 ## 1. Inventaire de départ
@@ -73,17 +73,21 @@ Chaque phase se termine par une vérification. Rien ne passe à la phase suivant
 ├─ README.md                        -- réécrit : workflow Snowball Rush sans Rojo
 ├─ docs/                            -- ARCHITECTURE, MIGRATION, SOCLE, puis une page par système
 ├─ studio-export/                   -- copie LISIBLE des scripts de la place (jamais réimportée)
+├─ place/                          -- instantanés .rbxl (SnowballRush_2026-12-02.rbxl = ex-Place1.rbxl)
 ├─ assets/
-│  ├─ blender/                      -- .blend sources (pingouins…)
-│  ├─ export/                       -- .glb / .fbx prêts pour l'import Studio
-│  ├─ textures/                     -- T_*.png
-│  ├─ ui/                           -- icônes
-│  └─ reference/                    -- aperçus, croquis
+│  ├─ blender/
+│  │  ├─ pingouins/                 -- pingouins.blend + 6 .glb (dossier déplacé en entier)
+│  │  └─ pingouins_textures/        -- pingouins_textures.blend + tex/ + aperçus (dossier déplacé en entier)
+│  └─ ui/                           -- icônes
 └─ legacy/
    ├─ pingouin/src/                 -- ancien code, intact
-   ├─ pingouin/rojo/                -- default.project.json, rokit.toml, ancien README
-   └─ studio/                       -- .rbxm sauvegardés en phase 0
+   └─ pingouin/rojo/                -- default.project.json, rokit.toml, ancien README
 ```
+
+*Réalisé* : les dossiers Blender ont été déplacés **en entier** plutôt qu'éclatés en `export/`, `textures/`, `reference/`.
+Les `.blend` sont compressés et Blender n'était pas accessible en ligne de commande pour vérifier leurs liens vers
+les textures ; garder chaque `.blend` à côté de ses fichiers évite de casser un chemin relatif. Le tri fin se fera
+en phase 3, Blender ouvert. `studio-export/` sera créé en phase 2. Pas de `legacy/studio/` (ancienne place disparue).
 
 - Déplacements faits avec `git mv` : l'historique de chaque fichier est conservé.
 - `.gitignore` : ajouter `*.rbxl.lock`, `*.rbxlx.lock`, `sourcemap.json` (déjà là).
