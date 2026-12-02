@@ -1,0 +1,89 @@
+{
+  "name": "Monter sur un pingouin",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$ignoreUnknownInstances": true,
+      "EggService": {
+        "$path": "src/ServerScriptService/EggService.server.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "PenguinGame": {
+        "$path": "src/ServerScriptService/PenguinGame.server.luau",
+        "$ignoreUnknownInstances": true
+      }
+    },
+    "ServerStorage": {
+      "$ignoreUnknownInstances": true,
+      "PenguinBuilder": {
+        "$path": "src/ServerStorage/PenguinBuilder.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "TrackBuilder": {
+        "$path": "src/ServerStorage/TrackBuilder.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "PlayerData": {
+        "$path": "src/ServerStorage/PlayerData.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "EggSystem": {
+        "$ignoreUnknownInstances": true,
+        "$className": "Folder",
+        "EggModels": {
+          "$path": "src/ServerStorage/EggSystem/EggModels.luau",
+          "$ignoreUnknownInstances": true
+        }
+      }
+    },
+    "StarterPlayer": {
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$ignoreUnknownInstances": true,
+        "PenguinClient": {
+          "$path": "src/StarterPlayerScripts/PenguinClient.client.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "EggClient": {
+          "$path": "src/StarterPlayerScripts/EggClient.client.luau",
+          "$ignoreUnknownInstances": true
+        },
+        "WorldFXClient": {
+          "$path": "src/StarterPlayerScripts/WorldFXClient.client.luau",
+          "$ignoreUnknownInstances": true
+        }
+      }
+    },
+    "ReplicatedStorage": {
+      "$ignoreUnknownInstances": true,
+      "Config": {
+        "$path": "src/ReplicatedStorage/Config.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "MapConfig": {
+        "$path": "src/ReplicatedStorage/MapConfig.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "PenguinRarities": {
+        "$path": "src/ReplicatedStorage/PenguinRarities.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "EggAssets": {
+        "$ignoreUnknownInstances": true,
+        "$className": "Folder",
+        "EggShared": {
+          "$path": "src/ReplicatedStorage/EggAssets/EggShared.luau",
+          "$ignoreUnknownInstances": true
+        }
+      },
+      "WorldStyle": {
+        "$path": "src/ReplicatedStorage/WorldStyle.luau",
+        "$ignoreUnknownInstances": true
+      },
+      "UITheme": {
+        "$path": "src/ReplicatedStorage/UITheme.luau",
+        "$ignoreUnknownInstances": true
+      }
+    }
+  }
+}
