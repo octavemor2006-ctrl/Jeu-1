@@ -17,10 +17,10 @@ Ce dépôt GitHub sert à :
 
 | Dossier | Contenu |
 |---|---|
-| `docs/` | [ARCHITECTURE](docs/ARCHITECTURE.md), [MIGRATION](docs/MIGRATION.md), [SOCLE](docs/SOCLE.md) |
+| `docs/` | [ARCHITECTURE](docs/ARCHITECTURE.md), [MIGRATION](docs/MIGRATION.md), [SOCLE](docs/SOCLE.md), [PROTOTYPE](docs/PROTOTYPE.md) |
 | `studio-export/` | Copie des scripts de la place, générée automatiquement. **Ne jamais la réimporter dans Studio.** |
 | `place/` | Instantanés `.rbxl` de la place (restauration d'urgence) |
-| `assets/blender/` | Fichiers Blender sources (et leurs textures à côté) |
+| `assets/blender/` | Fichiers Blender sources par lot (`glacier_kit/`…) avec leurs exports `.fbx` ; `tools/` = scripts d'export |
 | `assets/ui/` | Icônes d'interface |
 | `legacy/` | Ancien projet « Monter sur un pingouin » (code Rojo d'origine), conservé pour référence. Non utilisé. Tag Git : `legacy-pingouin`. |
 
