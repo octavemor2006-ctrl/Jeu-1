@@ -38,6 +38,73 @@ Le jeu doit être reconnaissable sur une vignette en 1 seconde. La signature :
    - **Obstacle** : toujours plus **sombre / saturé** que la piste, avec un contour clair.
 6. **Raretés** (couleur du cadre, des œufs, des effets) : Commun gris `#B8C0CC`, Peu commun vert `#5BD16B`, Rare bleu `#3FA9FF`, Épique violet `#A45BFF`, Légendaire or `#FFB627`, Mythique rouge `#FF4D6D`, Secret noir + arc-en-ciel.
 
+### 2.1 Version 3 : style « briques » (décision du 2026-12-03, remplace la v2 « style simulateur »)
+
+Demande : un style « jouet de construction », simple et que les joueurs reconnaissent. On reprend le **genre**
+(briques, couleurs franches), pas les modèles ni l'ambiance d'un jeu précis.
+Ces règles **remplacent** les points 1 à 3 quand elles les contredisent.
+
+| Sujet | Règle v3 |
+|---|---|
+| **Formes** | Tout est fait de **blocs droits empilés** (Parts), arêtes nettes, pas de courbes. Un objet = 4 à 10 briques. |
+| **Matière** | `Plastic`, couleurs **franches et unies** (vert, brun, blanc, bleu, cyan, orange, noir : table `BRICK` de `TrackDecorBuilder`). Translucide (0,25) pour la glace. |
+| **Tenons** | `TopSurface = Studs` sur les briques du décor : visibles de près (vérifié sur les sapins), discrets de loin. Les habillages de piste restent lisses. |
+| **Animaux** | À faire dans le même esprit : corps en blocs, tête carrée, yeux carrés noirs, accessoires de rareté en briques colorées. Les pingouins haute définition restent les sources (rien n'est supprimé). |
+| **Décor** | Modèles créés **par code** (`TrackDecorBuilder.BuildBrickTemplates`) dans `ServerStorage.Assets.DecorBrick`. Les modèles Blender du lot 4 restent dans `Assets.Decor` (réglage `PROPS.TemplateFolder` pour revenir en arrière). |
+| **Interface** | Inchangée (gros boutons arrondis, FredokaOne). |
+
+**Tout le Glacier est converti** (place v31) — fonctions de `Server/Builders/TrackDecorBuilder`, lancées en mode Édition :
+
+| Élément | Fonction | Résultat | Retour en arrière |
+|---|---|---|---|
+| Obstacles, accélérateurs, ralentisseurs | `DressTrackBricks` | 36 habillages « Visual » en briques (bloc de glace = 2 briques + neige, rocher = croix de blocs, chevrons Neon jaunes, flaque violette). Les Parts de collision ne bougent pas. | `assets/blender/glacier_kit/studio_dress_track.luau` |
+| Sol et murs | `StyleSurfaceBricks` | 26 Parts : sol blanc, murs bleus, en Plastic. Matériau/couleur d'origine gardés en attributs `Orig*`. | `RestoreSurface` |
+| Relief | `BuildTerrain` (`TERRAIN.Step = 16`) | Terrasses de 16 studs (un pas de 8 ne se voyait pas : le Terrain lisse les angles). Jamais sous la piste : 7 172 rayons, aucun dépassement. | `Step = 0` puis relancer |
+| Boule | `BuildBrickSnowball` | `SR_Snowball_Brick` : cube + 3 barres en croix (une cyan, pour voir le roulement), 6,8 studs. | `SnowballConfig.VisualTemplate = "SR_Snowball"` |
+| Décor | `BuildBrickTemplates` + `BuildProps` | Voir ci-dessus, + **Pères Noël** (`SR_Deco_Santa`, 13 studs, bras levé) debout sur les murs tous les 150 m. | `PROPS.TemplateFolder = "Decor"` |
+| Murs hauts | `RaiseWalls(track, 24)` | Murs de 10 → 24 studs : la piste devient un couloir simple, décor réduit à l'essentiel. Panneaux et Pères Noël posés **sur** les murs. | `RestoreSurface` (attributs `OrigSize`, `OrigCFrame`) |
+
+**Version 3.1 — canyon en blocs** (demandée avec une capture de référence d'un jeu du même genre : on reprend les principes, pas les modèles ni les couleurs) :
+
+| Élément | Fonction | Détail |
+|---|---|---|
+| Canyon | `BuildCanyon` | Chaque mur → colonnes de roche bleu-gris (8 studs de large, hauteur 24 à 30 au hasard), empilées en blocs de 8 de teintes alternées (damier), pied plus sombre, neige qui déborde d'1 stud. Stalactites (35 % des colonnes, au-dessus de la boule), cailloux et tas de neige sur la crête (40 %). Murs d'origine = collision invisible. Résultat : `Workspace.Decor.GlacierCanyon`. |
+| Sol | `BuildCanyon` | Damier blanc / bleu clair (cases de 8 studs, 1 007 dalles fines sans collision). |
+| Boule | `BuildRoundSnowball` | `SR_Snowball_Round` : vraie sphère blanche + 4 petits cubes cyan (on voit qu'elle roule). |
+| Bords | `BuildProps` | Arbres cubes `SR_Deco_TreeCube` tous les 30–50 studs, sucres d'orge `SR_Deco_CandyCane`, 2 cadeaux `SR_Deco_Gift` aux pieds de chaque Père Noël. |
+| Neige qui tombe | `EffectsController` (client) | Un émetteur (45 flocons/s) placé devant la caméra, d'autant plus loin qu'elle va vite. |
+
+**Budget v3.1** : ≈ 6 500 Parts de décor.
+
+**Version 3.2 — piste large, gradins, tenons, zone des bases** (2026-12-03) :
+
+| Élément | Fonction | Détail |
+|---|---|---|
+| Piste élargie | `WidenTrack(track, 30)` puis `RaiseWalls(track, 16)` | Sol 44 → 60 studs, murs de collision à ±31 (16 studs de haut), fin de piste 64. `StartFunnel` désactivé (attribut `Unused`). Tailles d'origine gardées (`BaseSize`, `BaseCFrame`, `BaseOrigCFrame`). |
+| Gradins | `BuildCanyon` (`CANYON.Tiers`) | 3 gradins vers l'extérieur : mur bas au bord de la piste (6 de profondeur, 14–18 de haut, stalactites), puis 10 × 26–34, puis 12 × 40–52 (de plus en plus clair). Colonnes descendues 20 studs sous la piste (`CANYON.Below`). |
+| Tenons « Lego » | `studs()` | Roche, neige des crêtes, damier et sol de la piste en `Plastic` avec `SurfaceType.Studs` (dessus + côtés des parois). Le frottement ne change pas : la piste a des `CustomPhysicalProperties`. |
+| Hors du canyon | `PROPS.Scatter = false`, Terrain vidé | Invisibles depuis la piste (cachés par le 3e gradin) : objets dispersés coupés, Terrain effacé (`BuildTerrain` peut le reconstruire, `TERRAIN.CoreHalf = 60`). Vu de très haut, le canyon flotte : voulu. |
+| Zone des bases | `Builders/BaseBuilder.Build(track)` | `Workspace.BaseHub` derrière la plateforme de départ (200 × 200) : sol en damier à tenons, parois en gradins (`Shared.buildTierWall`), 4 parcelles `Base1..4` (64 × 64, attributs `BaseIndex`, `Owner = 0`, cabane en briques, panneau « BASE n »), sucres d'orge, Père Noël, arche « START », plaque « PLAY », un `SpawnPoint` par parcelle (apparition, `Services/Base/BaseService`). Mur du fond du départ désactivé (`Unused`) : la zone **est** le début de la course. `RestoreSpawn()` remet la SpawnLocation et ce mur. |
+| Panneaux de distance | `PROPS.SignBoardLateral` = 40,5 | Posés sur le 2e gradin (avant : à moitié dans le 1er). Pas de sapin à moins de 12 studs d'un panneau. |
+| Boule visible (Sprint 3) | `Controllers/SnowballVisualController`, `SnowballConfig.Look` | Purement locale (`workspace.SR_ClientVisuals`, groupe `Snowballs`) : coque `Ball` en `Snow` + 4 points cyan, et copie de l'avatar animée par code. Construction 1,5 → 13 studs au départ, puis la coque fond jusqu'à 7,6 et devient translucide (0,72) avec la distance : on voit le personnage courir dedans. Pas d'asset Blender : l'animation s'adapte à chaque avatar. |
+
+**Budget v3.2** : ≈ 7 000 Parts de décor sur la piste + ≈ 1 100 pour la zone des bases. **À vérifier sur le profil mobile** (vérification manuelle n° 3 du Sprint 2).
+
+---|---|
+| **Formes** | Très simples, « low poly » arrondi : peu de faces, gros volumes, silhouette reconnaissable en ombre chinoise. Proportions exagérées (objets plus gros que nature autour de la piste). |
+| **Couleurs** | **Saturées et unies**, 2 à 3 couleurs par objet maximum, contraste fort entre objet et fond. Pas de dégradés, pas de textures sur le décor. |
+| **Ombrage** | Faces bien visibles (shading à plat ou lissage léger, angle ≤ 30°) : effet « jouet en plastique ». |
+| **Animaux** | **Ronds et trapus, tête = la moitié du corps**, grands yeux simples (cercle noir + reflet blanc), joues roses, petites pattes. **Couleurs unies au lieu de la texture laine** : plus lisible de loin et moins cher (pas de texture 1024²). La rareté se voit aux `Accents` (couronne, ailes, aura) et aux effets, comme prévu. |
+| **Vie** | Tout bouge un peu : animaux qui rebondissent, pièces qui tournent, sapins qui se balancent légèrement, gros chiffres qui sautent à l'écran. Animations par code (léger). |
+| **Retour visuel** | Gros et généreux : éclats colorés, chiffres flottants (« +25 »), flash de la couleur de rareté. |
+| **Ciel et lumière** | Ciel bleu vif, lumière forte et franche, peu de brouillard : couleurs propres, ambiance gaie. |
+| **Interface** | Gros boutons arrondis, police ronde (FredokaOne), contour sombre épais, icônes plutôt que du texte. Déjà le cas : on garde. |
+
+**Effet sur l'existant** (analysé, rien n'est supprimé) :
+- Lot 1 (piste) et lot 4 (décor) : compatibles ; il suffit de **saturer les couleurs** dans Studio et d'ajouter le balancement des sapins. Aucun nouveau modèle.
+- Pingouins haute définition (`pingouins.blend`) : **gardés** comme sources. Les versions `_rbx` du lot 2 passent en **couleurs unies** (plus de bake de texture), ce qui simplifie §5.2.
+- Interface : déjà dans ce style.
+
 ---
 
 ## 3. Contraintes techniques Roblox (s'appliquent à tous les assets)
@@ -266,9 +333,9 @@ Les autres zones (P2) reprennent la même liste d'objets réinterprétée : arbr
 | Lot | Contenu | Priorité | État |
 |---|---|---|---|
 | **Lot 1 — Kit piste Glacier** | Boule, bloc de glace, rocher, accélérateur, ralentisseur | P0 | **Intégré et testé** (place v11) : importé, rangé, piste habillée, boule habillée. Voir §7. |
-| Lot 2 — Pingouins `_rbx` | 6 pingouins optimisés (structure Body/Accents/Eyes) + Peu commun | P1 | À faire |
+| Lot 2 — Pingouins `_rbx` | 6 pingouins optimisés (structure Body/Accents/Eyes) + Peu commun, **en style briques (v3, §2.1)** | P1 | À faire |
 | Lot 3 — Œuf + stand | Œuf unique recolorable, demi-coquilles, stand | P1 | À faire |
-| Lot 4 — Décor Glacier | Sapins, cristaux, falaise modulaire, panneaux | P1 | À faire |
+| Lot 4 — Décor Glacier | Sapins, cristaux, bonshommes de neige, panneaux (falaise remplacée par le Terrain) | P1 | Fait (Sprint 2) : `assets/blender/glacier_decor/`, `ServerStorage.Assets.Decor` |
 | Lot 5 — Base | Parcelle, igloo, emplacements, collecteur | P1 | À faire |
 | Lot 6 — Progression | Portail, pièce, cristal, drapeau | P1 | À faire |
 | Lot 7+ | Zones suivantes (une zone = obstacles + décor + espèce animale + œuf recoloré) | P2 | — |

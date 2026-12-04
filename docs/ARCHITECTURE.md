@@ -124,7 +124,7 @@ Notation des remotes : **C→S** = du client vers le serveur (toujours validé p
 - **Dépendances** : `GameConfig`.
 - **Événements** : Signals `ProfileLoaded(player, data)`, `ProfileReleasing(player, data)`, `LockLost(player)`. Aucun remote.
 - **Données** : l'enregistrement complet `{ Meta = { Version, Lock }, Data = {...} }`.
-- *État* : existe déjà (« DataService »), testé. À renommer et à brancher sur Signal.
+- *État* : fait (Sprint 1, ex-« DataService »), testé. Voir [sprints/SPRINT-1.md](sprints/SPRINT-1.md).
 
 ### 2.2 PlayerDataService — données de session
 - **Responsabilité** : seul accès aux données d'un joueur pendant la partie. API de modification par chemin (`Set`, `Increment`, `Update`) qui prévient les autres services **et** envoie au client uniquement ce qui a changé.
@@ -134,6 +134,7 @@ Notation des remotes : **C→S** = du client vers le serveur (toujours validé p
   - Signal `Changed(player, path, value)`, `Ready(player, data)`.
   - S→C `DataSnapshot(data)` au chargement, `DataChanged(path, value)` à chaque modification.
 - **Données** : la table `Data` en mémoire (lecture pour tous, écriture via l'API seulement).
+- *État* : fait (Sprint 1), testé.
 
 ### 2.3 CurrencyService — monnaie
 - **Responsabilité** : seul endroit qui ajoute ou retire de l'argent. Plafonds, refus des montants invalides, classement (leaderstats), journal des transactions en debug.
@@ -141,7 +142,7 @@ Notation des remotes : **C→S** = du client vers le serveur (toujours validé p
 - **Dépendances** : PlayerDataService, `EconomyConfig`.
 - **Événements** : Signal `CurrencyChanged(player, newAmount, delta, reason)`. Réplication via PlayerDataService. Aucun remote C→S.
 - **Données** : `Money`.
-- *État* : existe (« EconomyService »), testé. À renommer.
+- *État* : fait (Sprint 1, ex-« EconomyService »), testé.
 
 ### 2.4 RunSessionService (« RunService » de la demande, voir D1)
 - **Responsabilité** : chef d'orchestre d'une course. Machine à états par joueur : `Idle → Launching → Rolling → Finished → Idle`. Démarre la jauge, fait apparaître la boule, détecte la fin de course (vitesse trop faible pendant X s, chute hors piste, temps max, fin de piste), calcule et verse la récompense.
@@ -159,6 +160,7 @@ Notation des remotes : **C→S** = du client vers le serveur (toujours validé p
 - **Dépendances** : PlayerDataService (lecture de `Upgrades.LegPower`), PetService (bonus éventuel).
 - **Événements** : S→C `LaunchGaugeStarted(startTime, period)`, C→S `LaunchPress()` (aucun argument : le client ne fournit pas de valeur), S→C `LaunchResult(grade, speed)`.
 - **Données** : aucune persistée.
+- **Réalisé (Sprint 3)** : `LaunchService:GetMultipliers(player, palier)` lit Leg Power, la neige équipée (`LaunchConfig.SnowMultipliers`) et les animaux (1 jusqu'au Sprint 5, plafonné par `MaxPetMultiplier`) dans les données du serveur ; `Formulas.LaunchMultipliers` donne le détail et le total, vitesse = `BaseSpeed × Total`. Le détail part au client dans l'état `Running` (remote `RunState`, pas de remote `LaunchResult` séparé) ; l'interface de jauge est dans `RunController` (pas de `LaunchController`). Appui hors jauge ou en double : ignoré et compté (`NoteIgnoredPress`).
 - *Leçon de l'ancien projet* : il acceptait la valeur affichée par le client avec ±20 % de tolérance, ce qui suffit à transformer un Good en Perfect. Ici, la tolérance porte sur le **temps** (en ms, plafonnée dans la config), jamais sur la valeur envoyée.
 
 ### 2.6 SnowballService — boule de neige

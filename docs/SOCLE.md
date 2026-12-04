@@ -1,5 +1,8 @@
 # Étape 1 — Socle technique
 
+> **Historique.** Depuis le Sprint 1 : `Main` → `Bootstrap`, `DataService` → `SaveService` + `PlayerDataService`,
+> `EconomyService` → `CurrencyService` (rangés en sous-dossiers `Data/`, `Economy/`). État actuel : [sprints/SPRINT-1.md](sprints/SPRINT-1.md).
+
 Implémenté dans Studio le 2026-12-02 (place 73554632709592, version 4).
 
 ## Contenu

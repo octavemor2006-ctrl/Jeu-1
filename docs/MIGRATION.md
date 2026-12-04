@@ -97,6 +97,8 @@ en phase 3, Blender ouvert. `studio-export/` sera créé en phase 2. Pas de `leg
 
 ### Phase 2 — Mettre le socle au format v1 (dans Studio)
 
+> **Faite au Sprint 1** (2026-12-03, place v14) : voir [sprints/SPRINT-1.md](sprints/SPRINT-1.md). Point 6 sans objet : `Base` existe déjà dans le schéma v1, aucune migration nécessaire.
+
 Seulement 9 scripts et aucune vraie donnée joueur : c'est le meilleur moment.
 
 1. Ajouter `Shared/Modules/Signal`.
